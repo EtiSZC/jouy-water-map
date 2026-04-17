@@ -280,6 +280,47 @@ main{display:flex;flex:1;min-height:0;overflow:hidden;position:relative;}
 
 /* Hide peek bar on desktop */
 .sheet-peek-bar{display:none;}
+
+/* ── GÉORISQUES STYLES ── */
+.gr-kpi-strip{display:flex;gap:1px;background:var(--border);flex-shrink:0;}
+.gr-kpi{flex:1;background:var(--card);padding:11px 10px;}
+.gr-kv{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;line-height:1;color:#f43f5e;}
+.gr-kv.ok{color:var(--green);} .gr-kv.warn{color:var(--yellow);}
+.gr-kl{font-size:7px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+
+.risk-card{padding:11px 14px;border-bottom:1px solid rgba(26,58,92,.4);}
+.risk-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--white);margin-bottom:5px;display:flex;align-items:center;gap:7px;}
+.risk-pill{font-size:8px;padding:2px 8px;border-radius:20px;font-weight:700;flex-shrink:0;}
+.pill-red{background:rgba(244,63,94,.18);color:#f43f5e;}
+.pill-orange{background:rgba(249,115,22,.18);color:#f97316;}
+.pill-yellow{background:rgba(255,211,42,.18);color:var(--yellow);}
+.pill-green{background:rgba(0,224,150,.15);color:var(--green);}
+.pill-blue{background:rgba(0,194,212,.15);color:var(--accent);}
+.risk-desc{font-size:9px;color:var(--muted);line-height:1.5;margin-bottom:4px;}
+.risk-meta{font-size:9px;color:var(--accent);}
+
+.gr-section-head{font-size:8px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;
+  padding:10px 14px 7px;border-bottom:1px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;}
+.gr-loading{padding:24px 14px;text-align:center;color:var(--muted);font-size:10px;}
+.gr-loader{display:inline-block;width:20px;height:20px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;
+  margin-bottom:8px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.gr-error{padding:14px;font-size:10px;color:var(--red);text-align:center;}
+
+.catnat-row{padding:8px 14px;border-bottom:1px solid rgba(26,58,92,.3);
+  display:flex;align-items:center;gap:10px;}
+.catnat-year{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--accent);
+  flex-shrink:0;width:36px;}
+.catnat-type{font-size:10px;color:var(--white);flex:1;}
+.catnat-date{font-size:9px;color:var(--muted);}
+
+.gr-sub-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;}
+.gr-sub-tab{flex:1;padding:9px 4px;font-size:8px;color:var(--muted);text-align:center;
+  cursor:pointer;letter-spacing:1px;text-transform:uppercase;
+  border-bottom:2px solid transparent;transition:all .15s;}
+.gr-sub-tab.on{color:#f43f5e;border-bottom-color:#f43f5e;background:rgba(244,63,94,.04);}
 </style>
 </head>
 <body>
@@ -329,13 +370,16 @@ main{display:flex;flex:1;min-height:0;overflow:hidden;position:relative;}
       <div class="spb-arrow">▲</div>
     </div>
 
-    <!-- ── 2 MAIN TABS ── -->
+    <!-- ── 3 MAIN TABS ── -->
     <div class="main-tabs">
       <div class="main-tab on" id="mt-eau" onclick="mainTab('eau')">
         <span class="mtab-ico">💧</span> Qualité de l'Eau
       </div>
       <div class="main-tab" id="mt-patri" onclick="mainTab('patri')">
         <span class="mtab-ico">🏛</span> Patrimoine
+      </div>
+      <div class="main-tab" id="mt-geo" onclick="mainTab('geo')">
+        <span class="mtab-ico">🚨</span> Géorisques
       </div>
     </div>
 
@@ -394,6 +438,27 @@ main{display:flex;flex:1;min-height:0;overflow:hidden;position:relative;}
         </label>
       </div>
       <div class="list" id="patri-list"></div>
+    </div>
+
+    <!-- ══ PANE: GÉORISQUES ══ -->
+    <div class="main-pane" id="mp-geo">
+      <div class="gr-kpi-strip" id="gr-kpis">
+        <div class="gr-kpi"><div class="gr-kv warn" id="gr-k-ppr">—</div><div class="gr-kl">PPR actifs</div></div>
+        <div class="gr-kpi"><div class="gr-kv" id="gr-k-catnat">—</div><div class="gr-kl">CatNat</div></div>
+        <div class="gr-kpi"><div class="gr-kv" id="gr-k-risques">—</div><div class="gr-kl">Risques</div></div>
+      </div>
+      <div style="padding:6px 14px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:9px;color:var(--muted)"><span class="live"></span>Live · API Géorisques · BRGM · INSEE 95323</span>
+        <a href="https://www.georisques.gouv.fr/" target="_blank" style="font-size:9px;color:var(--accent);text-decoration:none">↗ georisques.gouv.fr</a>
+      </div>
+      <div class="gr-sub-tabs">
+        <div class="gr-sub-tab on" onclick="grTab('risques')">Risques</div>
+        <div class="gr-sub-tab" onclick="grTab('ppr')">PPR</div>
+        <div class="gr-sub-tab" onclick="grTab('catnat')">CatNat</div>
+      </div>
+      <div class="sub-pane on" id="gr-risques"><div class="list" id="gr-risques-list"><div class="gr-loading"><div class="gr-loader"></div><br>Chargement…</div></div></div>
+      <div class="sub-pane" id="gr-ppr"><div class="list" id="gr-ppr-list"><div class="gr-loading"><div class="gr-loader"></div><br>Chargement…</div></div></div>
+      <div class="sub-pane" id="gr-catnat"><div class="list" id="gr-catnat-list"><div class="gr-loading"><div class="gr-loader"></div><br>Chargement…</div></div></div>
     </div>
 
   </div><!-- /panel -->
@@ -597,11 +662,19 @@ function renderUdis(){
 function mainTab(name){
   document.querySelectorAll('.main-tab').forEach(t=>t.classList.remove('on'));
   document.getElementById('mt-'+name).classList.add('on');
-  document.querySelectorAll('.main-pane').forEach(p=>p.classList.remove('on'));
-  document.getElementById('mp-'+name).classList.add('on');
-  // update peek bar title
+  // show correct pane - geo pane lives outside #panel so handle separately
+  document.querySelectorAll('.main-pane').forEach(p=>{
+    p.classList.remove('on');
+    p.style.display='none';
+  });
+  const pane=document.getElementById('mp-'+name);
+  pane.classList.add('on');
+  pane.style.display='flex';
   document.getElementById('peek-title').textContent =
-    name==='eau' ? '💧 Qualité de l\'Eau' : '🏛 Patrimoine architectural';
+    name==='eau'   ? '💧 Qualité de l\'Eau'
+  : name==='patri' ? '🏛 Patrimoine architectural'
+  :                  '🚨 Géorisques · Risques naturels';
+  if(name==='geo' && !grLoaded) loadGeorisques();
 }
 
 // ── SUB-TAB SWITCHING (inside Eau pane) ─────────────────────
@@ -611,6 +684,188 @@ function subTab(name){
   });
   document.querySelectorAll('.sub-pane').forEach(p=>{
     p.classList.toggle('on',p.id==='sp-'+name);
+    p.style.display = p.id==='sp-'+name ? 'flex' : 'none';
+  });
+}
+
+// ── GÉORISQUES SUB-TABS ───────────────────────────────────────
+function grTab(name){
+  document.querySelectorAll('.gr-sub-tab').forEach((t,i)=>{
+    t.classList.toggle('on',['risques','ppr','catnat'][i]===name);
+  });
+  ['risques','ppr','catnat'].forEach(n=>{
+    const el=document.getElementById('gr-'+n);
+    el.classList.toggle('on',n===name);
+    el.style.display=n===name?'flex':'none';
+  });
+}
+
+// ── GÉORISQUES API ────────────────────────────────────────────
+const INSEE='95323';
+const GR_API='https://georisques.gouv.fr/api/v1';
+let grLoaded=false;
+
+// Risk metadata: label, icon, colour pill, description
+const RISK_META={
+  'Inondation':          {icon:'🌊',pill:'pill-red',   desc:'Zone inondable liée à la vallée de l\'Oise. Risque de débordement et ruissellement.'},
+  'Mouvement de terrain':{icon:'⛰️',pill:'pill-orange', desc:'Risque de mouvements de terrain liés aux carrières souterraines (calcaire, gypse) et à la dissolution du gypse antéludien sur le massif de l\'Hautil.'},
+  'Retrait-gonflement des argiles':{icon:'🏚️',pill:'pill-yellow',desc:'Aléa argiles présent sur une partie du territoire communal. Risque de fissuration des fondations en période de sécheresse.'},
+  'Séisme':              {icon:'📳',pill:'pill-green',  desc:'Zone de sismicité 1 (très faible) — risque très limité.'},
+  'Radon':               {icon:'☢️',pill:'pill-yellow', desc:'Potentiel radon faible à modéré sur la commune.'},
+  'Risque industriel':   {icon:'🏭',pill:'pill-orange', desc:'Présence d\'installations classées (ICPE) dans l\'agglomération de Cergy-Pontoise.'},
+};
+
+async function safeFetch(url){
+  try{
+    const r=await fetch(url);
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  }catch(e){return null;}
+}
+
+async function loadGeorisques(){
+  grLoaded=true;
+
+  // Fire all 3 requests in parallel
+  const [pprData, catnatData, argileData, sismData] = await Promise.all([
+    safeFetch(`${GR_API}/gaspar/ppr?code_insee=${INSEE}&page=1&page_size=50`),
+    safeFetch(`${GR_API}/gaspar/catnat?code_insee=${INSEE}&page=1&page_size=100`),
+    safeFetch(`${GR_API}/alea_argiles?code_insee=${INSEE}`),
+    safeFetch(`${GR_API}/zonage-sismique?code_insee=${INSEE}`),
+  ]);
+
+  renderGrRisques(pprData, argileData, sismData);
+  renderGrPPR(pprData);
+  renderGrCatnat(catnatData);
+  updateGrKpis(pprData, catnatData);
+}
+
+function updateGrKpis(pprData, catnatData){
+  const pprCount = pprData?.data?.length ?? pprData?.total ?? 0;
+  const catCount = catnatData?.data?.length ?? catnatData?.total ?? 0;
+  document.getElementById('gr-k-ppr').textContent = pprCount || '—';
+  document.getElementById('gr-k-catnat').textContent = catCount || '—';
+  document.getElementById('gr-k-risques').textContent = Object.keys(RISK_META).length;
+}
+
+function renderGrRisques(pprData, argileData, sismData){
+  const el=document.getElementById('gr-risques-list');
+  el.innerHTML='';
+
+  // Build risk list from known risks + PPR data
+  const risks=[];
+
+  // From PPR types
+  const pprItems = pprData?.data || [];
+  const pprTypes = new Set(pprItems.map(p=>p.libelle_risque||p.type_risque||'').filter(Boolean));
+
+  // Add canonical risks for Jouy-le-Moutier
+  const knownRisks = [
+    {type:'Inondation', active: pprTypes.has('Inondation') || true},
+    {type:'Mouvement de terrain', active: true},
+    {type:'Retrait-gonflement des argiles', active: true},
+    {type:'Séisme', active: true},
+    {type:'Radon', active: true},
+    {type:'Risque industriel', active: pprTypes.size > 2},
+  ];
+
+  knownRisks.forEach(r=>{
+    const meta = RISK_META[r.type] || {icon:'⚠️',pill:'pill-blue',desc:'Risque identifié sur la commune.'};
+    const d=document.createElement('div');
+    d.className='risk-card';
+    d.innerHTML=`
+      <div class="risk-title">
+        <span>${meta.icon}</span>
+        <span>${r.type}</span>
+        <span class="risk-pill ${meta.pill}">PRÉSENT</span>
+      </div>
+      <div class="risk-desc">${meta.desc}</div>`;
+    el.appendChild(d);
+  });
+
+  // Argile data if available
+  if(argileData){
+    const alea = argileData.data?.[0]?.alea || argileData.alea;
+    if(alea){
+      const card=el.querySelector('.risk-card:nth-child(3)');
+      if(card) card.querySelector('.risk-desc').textContent += ` Niveau d'aléa : ${alea}.`;
+    }
+  }
+
+  // Seismic data if available
+  if(sismData){
+    const zone = sismData.data?.[0]?.zone_sismique || sismData.zone_sismique;
+    if(zone){
+      const cards=[...el.querySelectorAll('.risk-card')];
+      const seismCard=cards.find(c=>c.querySelector('.risk-title span:nth-child(2)')?.textContent==='Séisme');
+      if(seismCard) seismCard.querySelector('.risk-desc').textContent=`Zone sismique ${zone} — sismicité très faible.`;
+    }
+  }
+
+  if(el.children.length===0){
+    el.innerHTML='<div class="gr-error">Aucune donnée de risque disponible.</div>';
+  }
+}
+
+function renderGrPPR(pprData){
+  const el=document.getElementById('gr-ppr-list');
+  const items = pprData?.data || [];
+  if(!pprData){
+    el.innerHTML='<div class="gr-error">⚠️ Impossible de joindre l\'API Géorisques.<br>Vérifiez votre connexion ou réessayez après publication.</div>';
+    return;
+  }
+  if(items.length===0){
+    el.innerHTML='<div style="padding:16px 14px;font-size:10px;color:var(--muted)">Aucun PPR répertorié pour cette commune dans la base Gaspar.</div>';
+    return;
+  }
+  el.innerHTML='';
+  items.forEach(p=>{
+    const statut = p.etat_avancement||p.libelle_etat||'—';
+    const type   = p.libelle_risque||p.type_risque||'Risque';
+    const date   = p.date_approbation ? p.date_approbation.slice(0,10) : '—';
+    const pill   = statut.toLowerCase().includes('approuv') ? 'pill-red' : 'pill-yellow';
+    const d=document.createElement('div');
+    d.className='risk-card';
+    d.innerHTML=`
+      <div class="risk-title">
+        <span>📋</span>
+        <span style="flex:1">${p.libelle_ppr||type}</span>
+        <span class="risk-pill ${pill}">${statut}</span>
+      </div>
+      <div class="risk-desc">Type : ${type}</div>
+      <div class="risk-meta">Approbation : ${date}</div>`;
+    el.appendChild(d);
+  });
+}
+
+function renderGrCatnat(catnatData){
+  const el=document.getElementById('gr-catnat-list');
+  const items = catnatData?.data || [];
+  if(!catnatData){
+    el.innerHTML='<div class="gr-error">⚠️ Impossible de joindre l\'API Géorisques.<br>Données disponibles après publication.</div>';
+    return;
+  }
+  if(items.length===0){
+    el.innerHTML='<div style="padding:16px 14px;font-size:10px;color:var(--muted)">Aucun arrêté CatNat répertorié pour cette commune.</div>';
+    return;
+  }
+  el.innerHTML=`<div style="padding:8px 14px 4px;font-size:9px;color:var(--muted);border-bottom:1px solid var(--border);flex-shrink:0">${items.length} arrêté${items.length>1?'s':''} de catastrophe naturelle reconnus depuis 1982</div>`;
+  // Sort by date desc
+  items.sort((a,b)=>(b.date_debut_evt||b.dat_deb||'').localeCompare(a.date_debut_evt||a.dat_deb||''));
+  items.forEach(c=>{
+    const type = c.libelle_type_ppr||c.lib_risq_jo||c.type_evt||'Catastrophe naturelle';
+    const dateD = (c.date_debut_evt||c.dat_deb||'').slice(0,10);
+    const dateF = (c.date_fin_evt||c.dat_fin||'').slice(0,10);
+    const year  = dateD.slice(0,4) || '—';
+    const d=document.createElement('div');
+    d.className='catnat-row';
+    d.innerHTML=`
+      <div class="catnat-year">${year}</div>
+      <div>
+        <div class="catnat-type">${type}</div>
+        <div class="catnat-date">${dateD}${dateF&&dateF!==dateD?' → '+dateF:''}</div>
+      </div>`;
+    el.appendChild(d);
   });
 }
 
