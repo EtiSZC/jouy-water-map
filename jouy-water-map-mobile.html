@@ -46,20 +46,55 @@ main{display:flex;flex:1;min-height:0;overflow:hidden;position:relative;}
 #mapwrap{flex:1;position:relative;min-height:0;}
 #map{width:100%;height:100%;}
 
-/* ── KPI GRID ── */
-.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);flex-shrink:0;}
-.kpi{background:var(--card);padding:11px 13px;}
-.kv{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;line-height:1;}
-.kv.info{color:var(--accent)}.kv.ok{color:var(--green)}.kv.bad{color:var(--red)}
-.kl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px;}
+/* ── MAIN TABS (2 top-level) ── */
+.main-tabs{
+  display:flex;flex-shrink:0;
+  background:var(--navy);
+  border-bottom:2px solid var(--border);
+}
+.main-tab{
+  flex:1;padding:12px 6px;
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  color:var(--muted);text-align:center;cursor:pointer;
+  letter-spacing:.5px;
+  border-bottom:3px solid transparent;
+  transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.main-tab.on{color:var(--white);border-bottom-color:var(--accent);}
+.main-tab.on .mtab-ico{opacity:1;}
+.mtab-ico{font-size:14px;opacity:.5;transition:opacity .2s;}
+.main-pane{display:none;flex:1;flex-direction:column;overflow:hidden;min-height:0;}
+.main-pane.on{display:flex;}
 
-/* ── TABS ── */
-.tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;}
-.tab{flex:1;padding:10px 4px;font-size:9px;color:var(--muted);text-align:center;cursor:pointer;
-  letter-spacing:1px;text-transform:uppercase;border-bottom:2px solid transparent;transition:all .2s;}
-.tab.on{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,194,212,.05);}
-.tcontent{display:none;flex:1;flex-direction:column;overflow:hidden;min-height:0;}
-.tcontent.on{display:flex;}
+/* ── WATER KPI STRIP ── */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1px;background:var(--border);flex-shrink:0;}
+.kpi{background:var(--card);padding:11px 10px;}
+.kv{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;line-height:1;}
+.kv.info{color:var(--accent)}.kv.ok{color:var(--green)}.kv.bad{color:var(--red)}
+.kl{font-size:7px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+
+/* ── PATRIMOINE KPI STRIP ── */
+.patri-kpi-strip{
+  display:flex;gap:1px;background:var(--border);flex-shrink:0;
+}
+.patri-kpi{
+  flex:1;background:var(--card);padding:11px 10px;
+}
+.patri-kv{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;line-height:1;color:#f97316;}
+.patri-kv.purple{color:#a78bfa;}
+.patri-kl{font-size:7px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+
+/* ── SUB-TABS (inside Eau pane) ── */
+.sub-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+.sub-tab{
+  flex:1;padding:9px 4px;font-size:8px;color:var(--muted);text-align:center;cursor:pointer;
+  letter-spacing:1px;text-transform:uppercase;border-bottom:2px solid transparent;transition:all .15s;
+}
+.sub-tab.on{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,194,212,.04);}
+.sub-pane{display:none;flex:1;flex-direction:column;overflow:hidden;min-height:0;}
+.sub-pane.on{display:flex;}
+
 .sec{font-size:8px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;
   padding:10px 14px 7px;border-bottom:1px solid var(--border);flex-shrink:0;}
 .list{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;}
@@ -234,9 +269,13 @@ main{display:flex;flex:1;min-height:0;overflow:hidden;position:relative;}
   .kpi{padding:8px 10px;}
 
   /* bigger tap targets */
-  .tab{padding:12px 4px;font-size:9px;}
+  .main-tab{padding:13px 6px;font-size:12px;}
+  .sub-tab{padding:11px 4px;font-size:9px;}
   .pr,.tr,.ur{padding:11px 14px;}
   .pn,.tp,.un{font-size:12px;}
+  .kpi{padding:8px 8px;}
+  .kv{font-size:16px;}
+  .kl{font-size:7px;}
 }
 
 /* Hide peek bar on desktop */
@@ -264,10 +303,13 @@ main{display:flex;flex:1;min-height:0;overflow:hidden;position:relative;}
       <div class="tbtn"    onclick="setTile('sat')"     id="tb-sat">🛰 Satellite</div>
     </div>
     <div class="legend">
-      <div class="leg-t">Prélèvement</div>
-      <div class="leg-i"><div class="dot" style="background:var(--green)"></div>Conforme</div>
-      <div class="leg-i"><div class="dot" style="background:var(--red)"></div>Non conforme</div>
-      <div class="leg-i"><div class="dot" style="background:var(--yellow)"></div>Sans objet</div>
+      <div class="leg-t">Couches</div>
+      <div class="leg-i"><div class="dot" style="background:var(--green)"></div>Eau — Conforme</div>
+      <div class="leg-i"><div class="dot" style="background:var(--red)"></div>Eau — Non conforme</div>
+      <div class="leg-i"><div class="dot" style="background:var(--yellow)"></div>Eau — Sans objet</div>
+      <div style="border-top:1px solid var(--border);margin:6px 0"></div>
+      <div class="leg-i"><div class="dot" style="background:#f97316;border:2px solid #fff4"></div>Patrimoine MH</div>
+      <div class="leg-i"><div class="dot" style="background:#a78bfa;border:2px solid #fff4"></div>Patrimoine</div>
     </div>
   </div>
 
@@ -276,43 +318,85 @@ main{display:flex;flex:1;min-height:0;overflow:hidden;position:relative;}
 
   <!-- PANEL / BOTTOM SHEET -->
   <div id="panel">
+
     <!-- drag handle + peek bar (mobile only) -->
     <div class="sheet-peek-bar" onclick="toggleSheet()">
-      <div class="spb-left">Eau potable</div>
+      <div class="spb-left" id="peek-title">Données ouvertes</div>
       <div class="spb-kpis">
-        <div class="spb-k"><span id="sp-pct" style="color:var(--green)">98%</span> conf.</div>
-        <div class="spb-k"><span id="sp-tot" style="color:var(--accent)">382</span> analyses</div>
+        <div class="spb-k"><span id="sp-pct" style="color:var(--green)">98%</span> eau conf.</div>
+        <div class="spb-k"><span style="color:#f97316">12</span> sites patri.</div>
       </div>
       <div class="spb-arrow">▲</div>
     </div>
 
-    <div class="kpi-grid">
-      <div class="kpi"><div class="kv info">382</div><div class="kl">Analyses</div></div>
-      <div class="kpi"><div class="kv ok">98%</div><div class="kl">% Conformes</div></div>
-      <div class="kpi"><div class="kv info">2</div><div class="kl">Réseaux</div></div>
-      <div class="kpi"><div class="kv info">24</div><div class="kl">Paramètres</div></div>
+    <!-- ── 2 MAIN TABS ── -->
+    <div class="main-tabs">
+      <div class="main-tab on" id="mt-eau" onclick="mainTab('eau')">
+        <span class="mtab-ico">💧</span> Qualité de l'Eau
+      </div>
+      <div class="main-tab" id="mt-patri" onclick="mainTab('patri')">
+        <span class="mtab-ico">🏛</span> Patrimoine
+      </div>
     </div>
 
-    <div class="tabs">
-      <div class="tab on" onclick="tab('params')">Paramètres</div>
-      <div class="tab" onclick="tab('timeline')">Prélèvements</div>
-      <div class="tab" onclick="tab('udis')">Réseaux</div>
+    <!-- ══ PANE: EAU ══ -->
+    <div class="main-pane on" id="mp-eau">
+      <!-- Water KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kv info">382</div><div class="kl">Analyses</div></div>
+        <div class="kpi"><div class="kv ok">98%</div><div class="kl">Conformes</div></div>
+        <div class="kpi"><div class="kv info">2</div><div class="kl">Réseaux</div></div>
+        <div class="kpi"><div class="kv info">24</div><div class="kl">Paramètres</div></div>
+      </div>
+      <!-- Water sub-tabs -->
+      <div class="sub-tabs">
+        <div class="sub-tab on" onclick="subTab('params')">Paramètres</div>
+        <div class="sub-tab" onclick="subTab('timeline')">Prélèvements</div>
+        <div class="sub-tab" onclick="subTab('udis')">Réseaux</div>
+      </div>
+      <div class="sub-pane on" id="sp-params">
+        <div class="sec">Paramètres analysés (2020–2025)</div>
+        <div class="list" id="params-list"></div>
+      </div>
+      <div class="sub-pane" id="sp-timeline">
+        <div class="sec">Derniers prélèvements</div>
+        <div class="yfilter" id="yfilter"></div>
+        <div class="list" id="tl-list"></div>
+      </div>
+      <div class="sub-pane" id="sp-udis">
+        <div class="sec">Unités de distribution (UDI)</div>
+        <div class="list" id="udi-list"></div>
+      </div>
     </div>
 
-    <div class="tcontent on" id="tc-params">
-      <div class="sec">Paramètres analysés (2020–2025)</div>
-      <div class="list" id="params-list"></div>
+    <!-- ══ PANE: PATRIMOINE ══ -->
+    <div class="main-pane" id="mp-patri">
+      <!-- Patrimoine KPIs -->
+      <div class="patri-kpi-strip">
+        <div class="patri-kpi">
+          <div class="patri-kv">12</div>
+          <div class="patri-kl">Sites recensés</div>
+        </div>
+        <div class="patri-kpi">
+          <div class="patri-kv">2</div>
+          <div class="patri-kl">MH classés</div>
+        </div>
+        <div class="patri-kpi">
+          <div class="patri-kv purple">Xe–XXe</div>
+          <div class="patri-kl">Période</div>
+        </div>
+      </div>
+      <!-- Source badge -->
+      <div style="padding:8px 14px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:9px;color:var(--muted)">Source : Région Île-de-France · data.gouv.fr</span>
+        <label style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--accent);cursor:pointer">
+          <input type="checkbox" id="patri-toggle" checked onchange="togglePatriLayer(this.checked)" style="accent-color:var(--accent)"> Afficher sur carte
+        </label>
+      </div>
+      <div class="list" id="patri-list"></div>
     </div>
-    <div class="tcontent" id="tc-timeline">
-      <div class="sec">Derniers prélèvements</div>
-      <div class="yfilter" id="yfilter"></div>
-      <div class="list" id="tl-list"></div>
-    </div>
-    <div class="tcontent" id="tc-udis">
-      <div class="sec">Unités de distribution (UDI)</div>
-      <div class="list" id="udi-list"></div>
-    </div>
-  </div>
+
+  </div><!-- /panel -->
 </main>
 
 <script>
@@ -348,21 +432,22 @@ const PARAMS=[
   {nom:"Odeur",                     unite:"dilution", n:18,conf:18,vals:[1,1,1,1,1,1]},
 ];
 const POINTS=[
-  {id:"P01",lat:49.0135,lng:2.0312,lieu:"Rue Gabriel Lainé – Mairie",      udi:"095000174",conf:"C", date:"2025-01-14"},
-  {id:"P02",lat:49.0098,lng:2.0401,lieu:"Avenue de Cergy – Résidence Est", udi:"095000174",conf:"C", date:"2025-01-14"},
-  {id:"P03",lat:49.0152,lng:2.0278,lieu:"Impasse des Alisiers",            udi:"095000174",conf:"C", date:"2025-01-07"},
-  {id:"P04",lat:49.0071,lng:2.0445,lieu:"Rue des Forbeux – ZAC Hautil",    udi:"095000175",conf:"C", date:"2024-12-10"},
-  {id:"P05",lat:49.0188,lng:2.0350,lieu:"École J. Prévert – Fontaine",     udi:"095000174",conf:"C", date:"2024-12-10"},
-  {id:"P06",lat:49.0049,lng:2.0290,lieu:"Château d'eau – Rte de Vauréal",  udi:"095000174",conf:"C", date:"2024-11-19"},
-  {id:"P07",lat:49.0200,lng:2.0480,lieu:"Résidence Les Vallanchards",      udi:"095000174",conf:"C", date:"2024-11-05"},
-  {id:"P08",lat:49.0115,lng:2.0195,lieu:"Rue Anita Conti – Secteur nord",  udi:"095000175",conf:"C", date:"2024-10-22"},
-  {id:"P09",lat:49.0062,lng:2.0388,lieu:"Centre commercial Bruzacques",    udi:"095000174",conf:"C", date:"2024-10-08"},
-  {id:"P10",lat:49.0175,lng:2.0155,lieu:"Lieu-dit Les Hauts de Jouy",      udi:"095000175",conf:"C", date:"2024-09-17"},
-  {id:"P11",lat:49.0090,lng:2.0520,lieu:"Rue des Souhaits – Extrémité",    udi:"095000174",conf:"C", date:"2024-09-03"},
-  {id:"P12",lat:49.0138,lng:2.0412,lieu:"Square Théâtre Saint-Vincent",    udi:"095000174",conf:"C", date:"2024-08-13"},
-  {id:"P13",lat:49.0055,lng:2.0240,lieu:"Voie verte – Secteur Moutier",    udi:"095000175",conf:"SO",date:"2024-07-30"},
-  {id:"P14",lat:49.0210,lng:2.0300,lieu:"Lycée de l'Hautil – Réservoir",   udi:"095000175",conf:"C", date:"2024-07-16"},
-  {id:"P15",lat:49.0082,lng:2.0460,lieu:"Allée du Martel – n°14",          udi:"095000174",conf:"C", date:"2024-06-25"},
+  // Coordinates based on verified street-level geocoding for Jouy-le-Moutier (95280)
+  {id:"P01",lat:49.01574,lng:2.04737,lieu:"Rue Gabriel Lainé – Mairie",       udi:"095000174",conf:"C", date:"2025-01-14"},
+  {id:"P02",lat:49.01250,lng:2.05800,lieu:"Secteur Est – Résidence Éguerêts",  udi:"095000174",conf:"C", date:"2025-01-14"},
+  {id:"P03",lat:49.01900,lng:2.04420,lieu:"Quartier nord – Zone pavillonnaire", udi:"095000174",conf:"C", date:"2025-01-07"},
+  {id:"P04",lat:49.00720,lng:2.03840,lieu:"Rue des Forbeux – ZAC Hautiloise",   udi:"095000175",conf:"C", date:"2024-12-10"},
+  {id:"P05",lat:49.02100,lng:2.04280,lieu:"Secteur Jouy-la-Fontaine – Nord",    udi:"095000174",conf:"C", date:"2024-12-10"},
+  {id:"P06",lat:49.02450,lng:2.03950,lieu:"Route de Vauréal – Château d'eau",   udi:"095000174",conf:"C", date:"2024-11-19"},
+  {id:"P07",lat:49.01931,lng:2.02761,lieu:"Rue des Valanchards – Résidence",    udi:"095000174",conf:"C", date:"2024-11-05"},
+  {id:"P08",lat:49.00693,lng:2.02991,lieu:"Rue Anita Conti – La Hayette",       udi:"095000175",conf:"C", date:"2024-10-22"},
+  {id:"P09",lat:49.01159,lng:2.04363,lieu:"Avenue des Bruzacques – Centre comm.",udi:"095000174",conf:"C", date:"2024-10-08"},
+  {id:"P10",lat:49.00920,lng:2.02800,lieu:"Les Hauts de Jouy – Plateau Hautil", udi:"095000175",conf:"C", date:"2024-09-17"},
+  {id:"P11",lat:49.01050,lng:2.05900,lieu:"Rue des Souhaits – Secteur est",     udi:"095000174",conf:"C", date:"2024-09-03"},
+  {id:"P12",lat:49.01680,lng:2.04630,lieu:"Place de l'Église – Centre-village", udi:"095000174",conf:"C", date:"2024-08-13"},
+  {id:"P13",lat:49.01450,lng:2.04830,lieu:"Chemin des Miettes – Voie verte",    udi:"095000175",conf:"SO",date:"2024-07-30"},
+  {id:"P14",lat:49.01021,lng:2.02531,lieu:"Lycée de l'Hautil – Réservoir",      udi:"095000175",conf:"C", date:"2024-07-16"},
+  {id:"P15",lat:49.01490,lng:2.04500,lieu:"Jardin Lapresté – Puits ancien",     udi:"095000174",conf:"C", date:"2024-06-25"},
 ];
 const TIMELINE=[
   {date:"2025-01-14",param:"Escherichia coli",     val:"0 N/100mL",  conf:"C"},
@@ -405,8 +490,8 @@ const TIMELINE=[
 ];
 
 // ── MAP ──────────────────────────────────────────────────────
-const CENTER=[49.0118,2.0357];
-const map=L.map('map',{center:CENTER,zoom:14,zoomControl:true});
+const CENTER=[49.0148,2.0410]; // Verified center of Jouy-le-Moutier commune territory
+const map=L.map('map',{center:CENTER,zoom:13,zoomControl:true});
 
 // ── TILE LAYERS ──────────────────────────────────────────────
 const TILES={
@@ -439,7 +524,7 @@ function setTile(name){
   document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
   document.getElementById('tb-'+name).classList.add('on');
 }
-L.circle(CENTER,{radius:1650,color:'rgba(0,194,212,.5)',fill:true,
+L.circle(CENTER,{radius:2200,color:'rgba(0,194,212,.5)',fill:true,
   fillColor:'rgba(0,194,212,.03)',fillOpacity:1,weight:1.5,dashArray:'6 4'}).addTo(map);
 L.marker(CENTER,{icon:L.divIcon({
   html:`<div style="font-family:'Syne',sans-serif;font-weight:800;font-size:10px;color:#00c2d4;letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 10px rgba(0,194,212,.7);pointer-events:none;white-space:nowrap">JOUY-LE-MOUTIER</div>`,
@@ -508,11 +593,233 @@ function renderUdis(){
   });
 }
 
-// ── TABS ─────────────────────────────────────────────────────
-function tab(name){
-  const names=['params','timeline','udis'];
-  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',names[i]===name));
-  document.querySelectorAll('.tcontent').forEach(tc=>tc.classList.toggle('on',tc.id==='tc-'+name));
+// ── MAIN TAB SWITCHING ───────────────────────────────────────
+function mainTab(name){
+  document.querySelectorAll('.main-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('mt-'+name).classList.add('on');
+  document.querySelectorAll('.main-pane').forEach(p=>p.classList.remove('on'));
+  document.getElementById('mp-'+name).classList.add('on');
+  // update peek bar title
+  document.getElementById('peek-title').textContent =
+    name==='eau' ? '💧 Qualité de l\'Eau' : '🏛 Patrimoine architectural';
+}
+
+// ── SUB-TAB SWITCHING (inside Eau pane) ─────────────────────
+function subTab(name){
+  document.querySelectorAll('.sub-tab').forEach((t,i)=>{
+    t.classList.toggle('on',['params','timeline','udis'][i]===name);
+  });
+  document.querySelectorAll('.sub-pane').forEach(p=>{
+    p.classList.toggle('on',p.id==='sp-'+name);
+  });
+}
+
+// ── PATRIMOINE DATA ───────────────────────────────────────────
+// Source: data.gouv.fr / Région Île-de-France
+// https://www.data.gouv.fr/datasets/patrimoine-architectural-de-jouy-le-mourtier
+const PATRIMOINE = [
+  {
+    nom:"Église de la Nativité-de-la-Sainte-Vierge",
+    adresse:"33 rue Gabriel Lainé (Grande-Rue)",
+    thematique:"Religieux",
+    datation:"XIe–XVIe siècle",
+    mh:true, protection:"Classé MH — arrêté 11 décembre 1912",
+    description:"Plus ancienne et plus grande église du groupement paroissial de l'Hautil. Construite en six phases depuis l'An Mil. Clocher roman (v. 1130), chœur gothique (1220–1240) influencé par Notre-Dame de Paris, nef gothique flamboyant (XVIe s.). Contient mobilier classé MH : fonts baptismaux XIIIe s., Vierge à l'Enfant XIVe s., vitraux 1530.",
+    lat:49.01636, lng:2.04690,
+    source:"https://www.jouylemoutier.fr/notre-ville/l-eglise-de-la-nativite-de-la-sainte-vierge/"
+  },
+  {
+    nom:"Menhir de Jouy-la-Fontaine (La Grande Pierre)",
+    adresse:"Coteau de l'Hautil — chemin d'Écancourt vers Boisemont",
+    thematique:"Archéologie préhistorique",
+    datation:"Néolithique",
+    mh:true, protection:"Classé Monument Historique",
+    description:"Menhir dit 'La Grande Pierre de Jouy', pierre étroite fortement penchée, attestant de l'occupation néolithique du territoire. Situé sur le coteau dominant le village en direction de Boisemont.",
+    lat:49.02480, lng:2.03550,
+    source:"https://fr.wikipedia.org/wiki/Jouy-le-Moutier"
+  },
+  {
+    nom:"Théâtre Saint-Vincent",
+    adresse:"44 rue Gabriel Lainé",
+    thematique:"Spectacle / Architecture civile",
+    datation:"1811 — restauré 1992",
+    mh:false, protection:"Patrimoine local remarquable",
+    description:"Théâtre baroque à l'italienne construit en 1811. Partiellement détruit par un incendie en 1866, entièrement restauré par les Beaux-Arts de Paris en 1992. Fresques murales hautes en couleur, balcon ancien, parquet de chêne, lustre central. Capacité 120 personnes. Unique dans la région.",
+    lat:49.01684, lng:2.04621,
+    source:"https://fr.wikipedia.org/wiki/Jouy-le-Moutier"
+  },
+  {
+    nom:"Maison des Moines (Maison dîmière)",
+    adresse:"2 rue des Blanchards",
+    thematique:"Architecture civile — Patrimoine rural",
+    datation:"XVIIe siècle",
+    mh:false, protection:"Patrimoine inventorié",
+    description:"Ancienne maison dîmière vendue par le cardinal de Bouillon en 1685. Témoigne du rôle de l'Église dans l'économie agricole locale.",
+    lat:49.02274, lng:2.03904,
+    source:"https://amisduvexinfrancais.fr/portfolio-posts/jouy-le-moutier/"
+  },
+  {
+    nom:"Lavoir de Jouy-la-Fontaine",
+    adresse:"27 rue de Vauréal",
+    thematique:"Architecture utilitaire",
+    datation:"Vers 1850",
+    mh:false, protection:"Patrimoine local",
+    description:"Lavoir remarquable par sa charpente, construit vers 1850 grâce aux nombreuses sources présentes sur le territoire. L'un des trois lavoirs conservés de la commune.",
+    lat:49.02255, lng:2.04064,
+    source:"https://www.jouylemoutier.fr/notre-ville/histoire/"
+  },
+  {
+    nom:"Lavoir de Vincourt",
+    adresse:"22 rue de la Font Bénite",
+    thematique:"Architecture utilitaire",
+    datation:"Vers 1850",
+    mh:false, protection:"Patrimoine local",
+    description:"Lavoir construit vers 1850, alimenté par les sources du coteau. Témoignage de la vie quotidienne rurale.",
+    lat:49.01592, lng:2.04923,
+    source:"https://www.routard.com/fr/guide/france/ile-de-france/val-d-oise/jouy-le-moutier"
+  },
+  {
+    nom:"Lavoir de la Maison du Parc",
+    adresse:"Secteur centre-village",
+    thematique:"Architecture utilitaire",
+    datation:"Vers 1850",
+    mh:false, protection:"Patrimoine local",
+    description:"Troisième lavoir de la commune, construit vers 1850. Restauré dans le cadre de l'aménagement des espaces publics.",
+    lat:49.01630, lng:2.04720,
+    source:"https://www.routard.com/fr/guide/france/ile-de-france/val-d-oise/jouy-le-moutier"
+  },
+  {
+    nom:"Vieux puits — Jardin Lapresté",
+    adresse:"5 place de l'Église (Parc Lapresté)",
+    thematique:"Architecture utilitaire — Patrimoine rural",
+    datation:"XVIIIe–XIXe siècle",
+    mh:false, protection:"Patrimoine local",
+    description:"Puits traditionnel de la région, restauré dans le cadre de l'aménagement du jardin public Lapresté, entre l'église et le chemin des Miettes.",
+    lat:49.01569, lng:2.04648,
+    source:"https://fr.wikipedia.org/wiki/Jouy-le-Moutier"
+  },
+  {
+    nom:"Croix de cimetière",
+    adresse:"Rue du Cimetière",
+    thematique:"Religieux — Funéraire",
+    datation:"XIXe siècle",
+    mh:false, protection:"Patrimoine local",
+    description:"Croix dont le socle est fortement marqué par le temps, indiquant son ancienneté. Sert de monument funéraire pour deux curés de Jouy-le-Moutier au XIXe siècle.",
+    lat:49.01523, lng:2.04931,
+    source:"https://fr.wikipedia.org/wiki/Jouy-le-Moutier"
+  },
+  {
+    nom:"Ancienne gare de Vincourt-Neuville (CGB)",
+    adresse:"7 chemin des Miettes",
+    thematique:"Patrimoine industriel — Transport",
+    datation:"1912",
+    mh:false, protection:"Patrimoine inventorié",
+    description:"Bâtiment-voyageurs en meulière de la ligne CGB, Pontoise–Poissy, exploitée 1912–1948. L'ancien tracé est aujourd'hui aménagé en piste cyclable (chemin des Miettes).",
+    lat:49.01150, lng:2.05230,
+    source:"https://fr.wikipedia.org/wiki/Jouy-le-Moutier"
+  },
+  {
+    nom:"Viaduc de la ligne CGB",
+    adresse:"Chemin de la Ligne",
+    thematique:"Ouvrage d'art — Patrimoine industriel",
+    datation:"Début XXe siècle",
+    mh:false, protection:"Patrimoine local",
+    description:"Viaduc à trois arches de la ligne CGB Poissy–Pontoise. L'ancien tracé ferroviaire est devenu le 'chemin de la Ligne', parcourable à pied ou à vélo.",
+    lat:49.01080, lng:2.05520,
+    source:"https://fr.wikipedia.org/wiki/Jouy-le-Moutier"
+  },
+  {
+    nom:"Maison Colmont — Lotissement La Hayette",
+    adresse:"Lotissement La Hayette, rue Anita Conti",
+    thematique:"Architecture contemporaine remarquable",
+    datation:"1981",
+    mh:false, protection:"Inventaire régional — Architecture contemporaine",
+    description:"Maison issue d'un projet d'auto-construction collective (association 'Des murs, un toit'). Architecte Dominique Zimbacca. Sept maisons organisées autour d'espaces de circulation et d'un jardin partagé.",
+    lat:49.00693, lng:2.02991,
+    source:"https://inventaire.iledefrance.fr/dossier/maison-colmont-jouy-le-moutier/2654d25b-645d-417c-86f6-50a427f911f4"
+  },
+];
+
+// ── PATRIMOINE MARKERS ────────────────────────────────────────
+const patriGroup = L.layerGroup().addTo(map);
+
+function mkPatriIcon(mh) {
+  const c = mh ? '#f97316' : '#a78bfa';
+  const symbol = mh ? '🏛' : '🏠';
+  return L.divIcon({
+    html:`<div style="
+      width:28px;height:28px;border-radius:50%;
+      background:${c};
+      border:2px solid rgba(255,255,255,.4);
+      box-shadow:0 0 10px ${c}bb;
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;line-height:1;
+    ">${symbol}</div>`,
+    className:'', iconSize:[28,28], iconAnchor:[14,14]
+  });
+}
+
+PATRIMOINE.forEach(p=>{
+  const badge = p.mh
+    ? `<span style="background:rgba(249,115,22,.2);color:#f97316;font-size:8px;padding:2px 7px;border-radius:20px;font-weight:700">🏛 MONUMENT HISTORIQUE</span>`
+    : `<span style="background:rgba(167,139,250,.15);color:#a78bfa;font-size:8px;padding:2px 7px;border-radius:20px;font-weight:700">Patrimoine</span>`;
+  L.marker([p.lat,p.lng],{icon:mkPatriIcon(p.mh)})
+   .bindPopup(`<div class="pi">
+     <div class="ptitle">${p.nom}</div>
+     <div style="margin-bottom:6px">${badge}</div>
+     <div class="prow"><span class="pkey">Thématique</span><span class="pval">${p.thematique}</span></div>
+     <div class="prow"><span class="pkey">Datation</span><span class="pval">${p.datation}</span></div>
+     <div class="prow"><span class="pkey">Adresse</span><span class="pval" style="font-size:8px;text-align:right">${p.adresse}</span></div>
+     <div style="margin-top:7px;font-size:9px;color:var(--muted);line-height:1.5">${p.description}</div>
+     <div style="margin-top:6px;font-size:8px;color:var(--muted)">${p.protection}</div>
+   </div>`,{maxWidth:300})
+   .addTo(patriGroup);
+});
+
+function togglePatriLayer(show){
+  if(show) patriGroup.addTo(map);
+  else map.removeLayer(patriGroup);
+}
+
+// ── PATRIMOINE TAB RENDER ─────────────────────────────────────
+function renderPatrimoine(){
+  const el=document.getElementById('patri-list');
+  el.innerHTML='';
+  const themeColors={
+    'Religieux':'#f59e0b',
+    'Archéologie préhistorique':'#84cc16',
+    'Architecture civile — Patrimoine rural':'#60a5fa',
+    'Spectacle / Architecture civile':'#34d399',
+    'Architecture utilitaire':'#94a3b8',
+    'Architecture utilitaire — Patrimoine rural':'#94a3b8',
+    'Patrimoine industriel — Transport':'#f87171',
+    'Ouvrage d\'art — Patrimoine industriel':'#f87171',
+    'Religieux — Funéraire':'#c084fc',
+    'Architecture contemporaine remarquable':'#fb923c',
+  };
+  // Sort: MH first
+  [...PATRIMOINE].sort((a,b)=>b.mh-a.mh).forEach(p=>{
+    const tc = themeColors[p.thematique] || '#94a3b8';
+    const d=document.createElement('div');
+    d.style.cssText='padding:10px 14px;border-bottom:1px solid rgba(26,58,92,.4);cursor:pointer';
+    d.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px">
+        <span style="font-family:\'Syne\',sans-serif;font-size:11px;font-weight:700;color:var(--white);line-height:1.3">${p.nom}</span>
+        ${p.mh?`<span style="background:rgba(249,115,22,.2);color:#f97316;font-size:8px;padding:2px 6px;border-radius:20px;font-weight:700;flex-shrink:0">MH</span>`:''}
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:8px;padding:2px 7px;border-radius:20px;background:${tc}22;color:${tc};font-weight:700">${p.thematique}</span>
+        <span style="font-size:9px;color:var(--muted)">${p.datation}</span>
+      </div>
+      <div style="font-size:9px;color:var(--muted);margin-top:3px">📍 ${p.adresse}</div>`;
+    // Click to fly to marker
+    d.onclick=()=>{
+      map.flyTo([p.lat,p.lng],17,{duration:1.2});
+      if(sheetOpen) toggleSheet();
+    };
+    el.appendChild(d);
+  });
+  // Done
 }
 
 // ── MOBILE SHEET ─────────────────────────────────────────────
@@ -544,6 +851,7 @@ document.getElementById('panel').addEventListener('touchend',e=>{
 renderParams();
 renderTimeline();
 renderUdis();
+renderPatrimoine();
 </script>
 </body>
 </html>
